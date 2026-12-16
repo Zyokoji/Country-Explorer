@@ -36,11 +36,31 @@ button {
   background: #fff;
   color: #2b4c7e;
   cursor: pointer;
+  /* Phones draw a translucent box over tapped buttons that washes out the
+     text; we give our own pressed style instead. */
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-button:hover,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
 button.active {
   background: #2b4c7e;
+  color: #fff;
+}
+
+/* Only real pointers hover; on touch screens :hover "sticks" after a tap. */
+@media (hover: hover) {
+  button:hover {
+    background: #2b4c7e;
+    color: #fff;
+  }
+}
+
+button:active {
+  background: #1d3557;
   color: #fff;
 }
 
@@ -142,7 +162,6 @@ button:focus-visible,
 }
 
 /* ---------- Clickable cards ---------- */
-.card:not(.skeleton):hover,
 .card:has(.card-link:focus-visible) {
   transform: translateY(-4px);
   box-shadow: 0 10px 24px rgba(43, 76, 126, 0.18);
@@ -161,14 +180,26 @@ button:focus-visible,
   transition: transform 0.3s ease;
 }
 
-.card:hover .card-flag img,
-.card:hover .card-flag .flag-emoji {
-  transform: scale(1.06);
+@media (hover: hover) {
+  .card:not(.skeleton):hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(43, 76, 126, 0.18);
+  }
+
+  .card:hover .card-flag img,
+  .card:hover .card-flag .flag-emoji {
+    transform: scale(1.06);
+  }
+
+  .card:hover .card-more {
+    transform: translateX(4px);
+  }
 }
 
 /* The name is a button whose ::after covers the whole card */
 .card-link,
-.card-link:hover {
+.card-link:hover,
+.card-link:active {
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -204,9 +235,6 @@ button:focus-visible,
   transition: transform 0.2s ease;
 }
 
-.card:hover .card-more {
-  transform: translateX(4px);
-}
 
 .card img {
   width: 100%;
