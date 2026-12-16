@@ -23,7 +23,7 @@ Browser ──> /api/countries?limit=100&offset=0 ──> Netlify Function ─�
             (same domain, no key)                  (adds "Authorization: Bearer <API_KEY>")
 ```
 
-- **Production:** [`netlify/functions/countries.mjs`](netlify/functions/countries.mjs) is served at `/api/countries`. It reads `API_URL` and `API_KEY` from Netlify's environment variables and forwards only the `limit` and `offset` parameters.
+- **Production:** [`netlify/functions/countries.mjs`](netlify/functions/countries.mjs) is served at `/api/countries`. It calls `https://api.restcountries.com/countries/v5`, reads `API_KEY` from Netlify's environment variables, and forwards only the `limit` and `offset` parameters.
 - **Local development:** [`vite.config.js`](vite.config.js) runs the same function as dev-server middleware, reading the variables from `.env`.
 - The variables deliberately have **no `VITE_` prefix**. Vite copies any `VITE_*` variable into the public JavaScript bundle, so a key with that prefix would be visible to anyone.
 
@@ -31,7 +31,7 @@ Browser ──> /api/countries?limit=100&offset=0 ──> Netlify Function ─�
 
 | | |
 |---|---|
-| Upstream API | REST Countries API v5 (`API_URL`, for example `https://<host>/v5/countries`) |
+| Upstream API | REST Countries API v5 (`https://api.restcountries.com/countries/v5`) |
 | Auth | `Authorization: Bearer <API_KEY>`, added server-side only |
 | Paging | `limit` (max 100 on the free plan) and `offset`; the response's `data.meta.more` says whether more pages exist |
 | Data used | `data.objects[]`: `uuid`, `names.common`, `flag.url_png` / `flag.emoji`, `region`, `capitals[0].name`, `population` |
@@ -45,7 +45,7 @@ Requirements: Node.js 20.19+ or 22.12+ (required by Vite 8).
 git clone https://github.com/Zyokoji/Country-Explorer.git
 cd Country-Explorer
 npm install
-cp .env.example .env    # then put your real API_URL and API_KEY in .env
+cp .env.example .env    # then put your real API_KEY in .env
 npm run dev             # http://localhost:5173
 ```
 
@@ -61,7 +61,7 @@ npm run dev             # http://localhost:5173
 ## Deploying to Netlify
 
 1. Connect the GitHub repository in Netlify. Build settings come from [`netlify.toml`](netlify.toml): command `npm run build`, publish directory `dist`, functions in `netlify/functions`.
-2. In **Site configuration → Environment variables**, add `API_URL` and `API_KEY` (no `VITE_` prefix).
+2. In **Site configuration → Environment variables**, add `API_KEY` (no `VITE_` prefix).
 3. Deploy. Check that `https://<your-site>/api/countries?limit=1` returns JSON.
 
 ## Testing loading and error states

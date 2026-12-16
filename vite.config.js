@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
   // Load every variable from .env (no VITE_ prefix filter) for server use only.
   const env = loadEnv(mode, process.cwd(), '')
   // (Guarded: assigning undefined to process.env would store the string "undefined".)
-  for (const name of ['API_URL', 'API_KEY']) {
+  for (const name of ['API_KEY']) {
     if (env[name] && !process.env[name]) process.env[name] = env[name]
   }
 
