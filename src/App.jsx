@@ -1,23 +1,26 @@
 import { useState } from 'react'
-import { useFetch } from './hooks/useFetch'
+import { useCountries } from './hooks/useCountries'
 import CountryCard from './components/CountryCard'
+import SkeletonGrid from './components/SkeletonGrid'
 import './App.css'
-
-// Set in .env
-const API_URL = import.meta.env.VITE_API_URL
-const API_KEY = import.meta.env.VITE_API_KEY
 
 const REGIONS = ['All', 'Africa', 'Americas', 'Asia', 'Europe', 'Oceania', 'Antarctic']
 
 function App() {
-  const { data: countries, loading, error, refetch } = useFetch(API_URL, API_KEY)
+  const { countries, loading, complete, error, retry } = useCountries()
   const [search, setSearch] = useState('')
   const [region, setRegion] = useState('All')
 
-  const filtered = (countries ?? [])
+  const filtered = countries
     .filter((c) => region === 'All' || c.region === region)
     .filter((c) => c.names.common.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => a.names.common.localeCompare(b.names.common))
+
+  const hasCountries = countries.length > 0
+  const clearFilters = () => {
+    setSearch('')
+    setRegion('All')
+  }
 
   return (
     <div className="app">
@@ -26,18 +29,24 @@ function App() {
       </header>
 
       <div className="controls">
+        <label htmlFor="country-search" className="sr-only">
+          Search country by name
+        </label>
         <input
-          type="text"
+          id="country-search"
+          type="search"
           placeholder="Search country by name..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <div className="regions">
+        <div className="regions" role="group" aria-label="Filter by region">
           {REGIONS.map((r) => (
             <button
               key={r}
+              type="button"
               className={r === region ? 'active' : ''}
+              aria-pressed={r === region}
               onClick={() => setRegion(r)}
             >
               {r}
@@ -46,20 +55,53 @@ function App() {
         </div>
       </div>
 
-      {loading && <p className="status">Loading countries...</p>}
+      {/* First load: nothing to show yet */}
+      {loading && !hasCountries && <SkeletonGrid />}
 
-      {error && (
-        <div className="status error">
-          <p>Something went wrong: {error}</p>
-          <button onClick={refetch}>Try again</button>
+      {/* Failed before any country loaded */}
+      {error && !hasCountries && (
+        <div className="status error" role="alert">
+          <p className="status-title">We couldn't load the countries.</p>
+          <p>{error}</p>
+          <button type="button" onClick={retry}>Try again</button>
         </div>
       )}
 
-      {!loading && !error && (
+      {/* Loaded successfully, but the API returned no countries at all */}
+      {complete && !hasCountries && (
+        <div className="status" role="status">
+          <p className="status-title">No country data available.</p>
+          <p>The country service returned an empty list. Please check back later.</p>
+          <button type="button" onClick={retry}>Reload</button>
+        </div>
+      )}
+
+      {hasCountries && (
         <>
-          <p className="count">{filtered.length} countries found</p>
+          {/* A later page failed: keep what we have and offer to load the rest */}
+          {error && (
+            <div className="notice" role="alert">
+              <p>
+                Showing the {countries.length} countries loaded so far. Some couldn't be loaded. {error}
+              </p>
+              <button type="button" onClick={retry}>Load the rest</button>
+            </div>
+          )}
+
+          <p className="count" role="status">
+            {filtered.length} countries found
+            {loading && (
+              <span className="loading-more">
+                <span className="spinner" aria-hidden="true" /> Loading more countries...
+              </span>
+            )}
+          </p>
+
           {filtered.length === 0 ? (
-            <p className="status">No countries match your search.</p>
+            <div className="status">
+              <p>No countries match your search.</p>
+              <button type="button" onClick={clearFilters}>Clear filters</button>
+            </div>
           ) : (
             <div className="grid">
               {filtered.map((country) => (

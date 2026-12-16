@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+
+# API_URL and API_KEY are set in the Netlify UI:
+# Site configuration -> Environment variables. Never prefix them with VITE_,
+# or Vite would bake them into the public JavaScript bundle.
