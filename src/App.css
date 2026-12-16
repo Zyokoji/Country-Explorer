@@ -304,6 +304,7 @@ body:has(dialog[open]) {
 
 .details-close {
   position: absolute;
+  z-index: 1; /* above the flag header */
   top: 0.75rem;
   right: 0.75rem;
   width: 2.25rem;
@@ -315,43 +316,74 @@ body:has(dialog[open]) {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
-.details-flag {
-  display: grid;
-  place-items: center;
-  height: 220px;
+.details-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 300px;
   background: #f0f0f0;
+  overflow: hidden;
 }
 
-.details-flag img {
+/* Flag covers the whole header, behind the text */
+.details-hero-flag {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.details-flag .flag-emoji {
+.details-hero-emoji {
+  position: absolute;
+  top: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
   font-size: 6rem;
+  line-height: 1;
+}
+
+/* Dark gradient behind the text. It is already 60% black where the text
+   starts (after the top padding), so white text stays above 4.5:1 contrast
+   even on a pure white flag. */
+.details-hero-text {
+  position: relative;
+  padding: 4.5rem 1.5rem 1.25rem;
+  color: #fff;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0.6) 4rem,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.details-hero-text h2 {
+  font-size: 1.6rem;
+}
+
+.details-hero-text h2:focus {
+  outline: none;
+}
+
+.details-official {
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 0.2rem;
+}
+
+.details-description {
+  margin-top: 0.75rem;
+  line-height: 1.5;
 }
 
 .details-body {
   padding: 1.25rem 1.5rem 1.5rem;
 }
 
-.details-body h2 {
-  font-size: 1.6rem;
-}
-
-.details-body h2:focus {
-  outline: none;
-}
-
-.details-official {
-  color: #666;
-  margin-top: 0.2rem;
-}
-
-.details-description {
-  margin-top: 1rem;
-  line-height: 1.5;
+.details-body > :first-child {
+  margin-top: 0;
 }
 
 .facts {
@@ -516,16 +548,28 @@ body:has(dialog[open]) {
     max-height: calc(100% - 1rem);
   }
 
-  .details-flag {
-    height: 160px;
+  .details-hero {
+    min-height: 240px;
+  }
+
+  .details-hero-emoji {
+    font-size: 4.5rem;
+  }
+
+  .details-hero-text {
+    padding: 4rem 1rem 1rem;
+  }
+
+  .details-hero-text h2 {
+    font-size: 1.35rem;
+  }
+
+  .details-description {
+    font-size: 0.95rem;
   }
 
   .details-body {
     padding: 1rem;
-  }
-
-  .details-body h2 {
-    font-size: 1.35rem;
   }
 
   .facts {

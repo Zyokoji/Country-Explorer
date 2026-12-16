@@ -90,27 +90,32 @@ function CountryDetails({ country, countriesByCode, onSelect, onClose }) {
           ✕
         </button>
 
-        <div className="details-flag">
+        {/* Flag fills the header; the text sits on a dark gradient at the
+            bottom so white text stays readable on any flag colours. */}
+        <div className="details-hero">
           {flagSrc ? (
-            <img src={flagSrc} alt={flag.description || `Flag of ${names.common}`} />
+            <img className="details-hero-flag" src={flagSrc} alt={flag.description || `Flag of ${names.common}`} />
           ) : (
-            <span className="flag-emoji">{flag.emoji || '🏳️'}</span>
+            <span className="flag-emoji details-hero-emoji">{flag.emoji || '🏳️'}</span>
           )}
+
+          <div className="details-hero-text">
+            <h2 id="details-title" ref={titleRef} tabIndex={-1}>
+              {/* Only without an image: Windows shows flag emoji as letters ("JP") */}
+              {!flagSrc && flag.emoji && <span aria-hidden="true">{flag.emoji} </span>}
+              {names.common}
+            </h2>
+            {names.official && names.official !== names.common && (
+              <p className="details-official">{names.official}</p>
+            )}
+
+            {(descriptions?.long || descriptions?.short) && (
+              <p className="details-description">{descriptions.long || descriptions.short}</p>
+            )}
+          </div>
         </div>
 
         <div className="details-body">
-          <h2 id="details-title" ref={titleRef} tabIndex={-1}>
-            {flag.emoji && <span aria-hidden="true">{flag.emoji} </span>}
-            {names.common}
-          </h2>
-          {names.official && names.official !== names.common && (
-            <p className="details-official">{names.official}</p>
-          )}
-
-          {(descriptions?.long || descriptions?.short) && (
-            <p className="details-description">{descriptions.long || descriptions.short}</p>
-          )}
-
           <dl className="facts">
             <Fact label="Capital" value={list(capitals?.map((c) => c.name))} />
             <Fact label="Region" value={[region, subregion].filter(Boolean).join(' · ')} />
