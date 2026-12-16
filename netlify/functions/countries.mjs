@@ -7,6 +7,9 @@
 
 const MAX_LIMIT = 100 // free plan max per request
 
+// Public endpoint (not a secret), so it lives in code rather than config.
+const API_URL = 'https://api.restcountries.com/countries/v5'
+
 function jsonError(status, message) {
   return Response.json({ errors: [{ message }] }, { status })
 }
@@ -20,14 +23,13 @@ function toInt(value, fallback, min, max) {
 export default async (req) => {
   if (req.method !== 'GET') return jsonError(405, 'Method not allowed')
 
-  const apiUrl = process.env.API_URL
   const apiKey = process.env.API_KEY
-  if (!apiUrl || !apiKey) {
-    return jsonError(500, 'The server is missing API_URL or API_KEY.')
+  if (!apiKey) {
+    return jsonError(500, 'The server is missing API_KEY.')
   }
 
   const params = new URL(req.url).searchParams
-  const upstream = new URL(apiUrl)
+  const upstream = new URL(API_URL)
   upstream.searchParams.set('limit', String(toInt(params.get('limit'), MAX_LIMIT, 1, MAX_LIMIT)))
   upstream.searchParams.set('offset', String(toInt(params.get('offset'), 0, 0, 100_000)))
 

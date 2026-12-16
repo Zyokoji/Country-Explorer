@@ -5,6 +5,6 @@
 [functions]
   directory = "netlify/functions"
 
-# API_URL and API_KEY are set in the Netlify UI:
-# Site configuration -> Environment variables. Never prefix them with VITE_,
-# or Vite would bake them into the public JavaScript bundle.
+# API_KEY is set in the Netlify UI:
+# Site configuration -> Environment variables. Never prefix it with VITE_,
+# or Vite would bake it into the public JavaScript bundle.
