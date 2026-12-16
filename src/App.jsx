@@ -3,6 +3,8 @@ import { useCountries } from './hooks/useCountries'
 import CountryCard from './components/CountryCard'
 import SkeletonGrid from './components/SkeletonGrid'
 import CountryDetails from './components/CountryDetails'
+import ThemeToggle from './components/ThemeToggle'
+import { useTheme } from './hooks/useTheme'
 import './App.css'
 
 const REGIONS = ['All', 'Africa', 'Americas', 'Asia', 'Europe', 'Oceania', 'Antarctic']
@@ -12,6 +14,7 @@ function App() {
   const [search, setSearch] = useState('')
   const [region, setRegion] = useState('All')
   const [selected, setSelected] = useState(null)
+  const [theme, setTheme] = useTheme()
 
   // Lets the details view turn neighbour codes (e.g. "DEU") into countries.
   const countriesByCode = useMemo(
@@ -32,8 +35,9 @@ function App() {
 
   return (
     <div className="app">
-      <header>
+      <header className="app-header">
         <h1>🌍 Country Explorer</h1>
+        <ThemeToggle theme={theme} onChange={setTheme} />
       </header>
 
       <div className="controls">

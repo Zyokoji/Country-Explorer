@@ -15,6 +15,7 @@ Browse every country in the world: search by name, filter by region, and see eac
 - If a later page fails, the countries already loaded stay on screen, and **Load the rest** resumes from the page that failed
 - Separate messages for "the API returned no countries" and "nothing matches your search"
 - Phone-friendly layout; accessible search label and `aria-pressed` region buttons
+- Light and dark themes: **☀️ Light / 🌙 Dark** buttons in the header. The first visit follows the device setting; a choice is remembered in the browser
 
 ## How the API key stays secret
 
@@ -97,5 +98,8 @@ src/hooks/useCountries.js         Loads all pages, keeps partial results, retry 
 src/components/CountryCard.jsx    One country card (the whole card is clickable)
 src/components/CountryDetails.jsx Details window (native <dialog>)
 src/components/SkeletonGrid.jsx   Loading placeholder cards
+src/components/ThemeToggle.jsx    Light / Dark buttons
+src/hooks/useTheme.js             Theme state (device setting + saved choice)
+src/index.css                     Theme colour variables for light and dark
 src/App.jsx                       Search, region filter and the page states
 ```

@@ -1,3 +1,60 @@
+/* ---------- Theme colours ----------
+   index.html sets <html data-theme="light|dark"> before the page renders
+   (saved choice, else the device setting); the header toggle changes it. */
+:root {
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --text: #222;
+  --muted: #666;
+  --surface: #fff;
+  --surface-alt: #f4f5f7;
+  --placeholder: #f0f0f0;
+  --border: #ccc;
+  --divider: #eee;
+  --accent: #2b4c7e;
+  --on-accent: #fff;
+  --accent-pressed: #1d3557;
+  --accent-soft: #e8eef7;
+  --error: #b00020;
+  --notice-bg: #fff8e6;
+  --notice-border: #f0c36d;
+  --notice-text: #6b4a00;
+  --spinner-track: #c9d3e3;
+  --shadow: rgba(0, 0, 0, 0.08);
+  --shadow-hover: rgba(43, 76, 126, 0.18);
+  --shadow-strong: rgba(0, 0, 0, 0.3);
+  --backdrop: rgba(20, 30, 50, 0.55);
+  --skeleton-1: #eceef1;
+  --skeleton-2: #f6f7f9;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #11161f;
+  --text: #e6e9ef;
+  --muted: #a3acbb;
+  --surface: #1b2230;
+  --surface-alt: #141a25;
+  --placeholder: #252d3b;
+  --border: #3a4456;
+  --divider: #2a3242;
+  --accent: #8fb3ff;
+  --on-accent: #0e1420;
+  --accent-pressed: #b5cdff;
+  --accent-soft: #24324d;
+  --error: #ff8a80;
+  --notice-bg: #33290f;
+  --notice-border: #7d6320;
+  --notice-text: #f3d58a;
+  --spinner-track: #3a4456;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --shadow-hover: rgba(0, 0, 0, 0.55);
+  --shadow-strong: rgba(0, 0, 0, 0.6);
+  --backdrop: rgba(0, 0, 0, 0.65);
+  --skeleton-1: #222a38;
+  --skeleton-2: #2c3546;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -6,6 +63,7 @@
 
 body {
   font-family: system-ui, sans-serif;
-  background: #f4f5f7;
-  color: #222;
+  background: var(--bg);
+  color: var(--text);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
