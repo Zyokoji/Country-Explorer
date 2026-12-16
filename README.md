@@ -8,6 +8,8 @@ Browse every country in the world: search by name, filter by region, and see eac
 
 - Loads every country from the REST Countries API, page by page (100 per request)
 - Search by country name and filter by region (results sorted A–Z)
+- Cards lift on hover; click a card (or Tab to it and press Enter) to open a details window with the flag, description, capital, area, population density, languages, currencies, time zones, memberships (EU, NATO, G20…) and links to Wikipedia and maps
+- Neighbouring countries in the details window are buttons: click one to jump to that country. Close with Esc, the ✕ button or a click outside
 - Loading skeleton on first load, plus a spinner while later pages load
 - User-friendly error messages with a **Try again** button
 - If a later page fails, the countries already loaded stay on screen, and **Load the rest** resumes from the page that failed
@@ -34,7 +36,7 @@ Browser ──> /api/countries?limit=100&offset=0 ──> Netlify Function ─�
 | Upstream API | REST Countries API v5 (`https://api.restcountries.com/countries/v5`) |
 | Auth | `Authorization: Bearer <API_KEY>`, added server-side only |
 | Paging | `limit` (max 100 on the free plan) and `offset`; the response's `data.meta.more` says whether more pages exist |
-| Data used | `data.objects[]`: `uuid`, `names.common`, `flag.url_png` / `flag.emoji`, `region`, `capitals[0].name`, `population` |
+| Data used | Cards: `uuid`, `names.common`, `flag`, `region`, `capitals`, `population`. Details window also: `names.official`, `descriptions`, `subregion`, `area`, `languages`, `currencies`, `demonyms`, `government_type`, `calling_codes`, `timezones`, `tlds`, `cars`, `landlocked`, `borders` (matched via `codes.alpha_3`), `memberships`, `links` |
 | App endpoint | `GET /api/countries?limit=100&offset=0` (proxied; successful responses cached for 1 hour in the browser and Netlify's durable CDN cache) |
 
 ## Local setup
@@ -92,7 +94,8 @@ netlify/functions/countries.mjs   Server-side API proxy (holds the key)
 netlify.toml                      Netlify build and functions settings
 src/api/countries.js              Fetches one page; maps failures to friendly messages
 src/hooks/useCountries.js         Loads all pages, keeps partial results, retry and cancellation
-src/components/CountryCard.jsx    One country card
+src/components/CountryCard.jsx    One country card (the whole card is clickable)
+src/components/CountryDetails.jsx Details window (native <dialog>)
 src/components/SkeletonGrid.jsx   Loading placeholder cards
 src/App.jsx                       Search, region filter and the page states
 ```

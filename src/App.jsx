@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useCountries } from './hooks/useCountries'
 import CountryCard from './components/CountryCard'
 import SkeletonGrid from './components/SkeletonGrid'
+import CountryDetails from './components/CountryDetails'
 import './App.css'
 
 const REGIONS = ['All', 'Africa', 'Americas', 'Asia', 'Europe', 'Oceania', 'Antarctic']
@@ -10,6 +11,13 @@ function App() {
   const { countries, loading, complete, error, retry } = useCountries()
   const [search, setSearch] = useState('')
   const [region, setRegion] = useState('All')
+  const [selected, setSelected] = useState(null)
+
+  // Lets the details view turn neighbour codes (e.g. "DEU") into countries.
+  const countriesByCode = useMemo(
+    () => new Map(countries.filter((c) => c.codes?.alpha_3).map((c) => [c.codes.alpha_3, c])),
+    [countries],
+  )
 
   const filtered = countries
     .filter((c) => region === 'All' || c.region === region)
@@ -105,11 +113,20 @@ function App() {
           ) : (
             <div className="grid">
               {filtered.map((country) => (
-                <CountryCard key={country.uuid} country={country} />
+                <CountryCard key={country.uuid} country={country} onSelect={setSelected} />
               ))}
             </div>
           )}
         </>
+      )}
+
+      {selected && (
+        <CountryDetails
+          country={selected}
+          countriesByCode={countriesByCode}
+          onSelect={setSelected}
+          onClose={() => setSelected(null)}
+        />
       )}
     </div>
   )

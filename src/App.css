@@ -131,10 +131,81 @@ button:focus-visible,
 }
 
 .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   background: #fff;
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ---------- Clickable cards ---------- */
+.card:not(.skeleton):hover,
+.card:has(.card-link:focus-visible) {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(43, 76, 126, 0.18);
+}
+
+.card-flag {
+  overflow: hidden;
+}
+
+.card-flag img {
+  display: block;
+}
+
+.card-flag img,
+.card-flag .flag-emoji {
+  transition: transform 0.3s ease;
+}
+
+.card:hover .card-flag img,
+.card:hover .card-flag .flag-emoji {
+  transform: scale(1.06);
+}
+
+/* The name is a button whose ::after covers the whole card */
+.card-link,
+.card-link:hover {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+
+.card-link:focus-visible {
+  outline: none;
+}
+
+.card-link:focus-visible::after {
+  outline: 3px solid #2b4c7e;
+  outline-offset: -3px;
+}
+
+.card-more {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #2b4c7e;
+  transition: transform 0.2s ease;
+}
+
+.card:hover .card-more {
+  transform: translateX(4px);
 }
 
 .card img {
@@ -164,6 +235,157 @@ button:focus-visible,
 .card-body p {
   font-size: 0.9rem;
   margin-bottom: 0.2rem;
+}
+
+/* ---------- Country details dialog ---------- */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.details {
+  width: min(640px, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  color: #222;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.details[open] {
+  animation: pop-in 0.2s ease-out;
+}
+
+.details::backdrop {
+  background: rgba(20, 30, 50, 0.55);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+.details-inner {
+  position: relative;
+}
+
+.details-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.details-flag {
+  display: grid;
+  place-items: center;
+  height: 220px;
+  background: #f0f0f0;
+}
+
+.details-flag img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.details-flag .flag-emoji {
+  font-size: 6rem;
+}
+
+.details-body {
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.details-body h2 {
+  font-size: 1.6rem;
+}
+
+.details-body h2:focus {
+  outline: none;
+}
+
+.details-official {
+  color: #666;
+  margin-top: 0.2rem;
+}
+
+.details-description {
+  margin-top: 1rem;
+  line-height: 1.5;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-radius: 8px;
+  background: #f4f5f7;
+}
+
+.fact dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #666;
+}
+
+.fact dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.details-section {
+  margin-top: 1.25rem;
+}
+
+.details-section h3 {
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+}
+
+.chips,
+.details-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: #e8eef7;
+  color: #2b4c7e;
+  font-size: 0.85rem;
+}
+
+.chip-button {
+  border: 1px solid #2b4c7e;
+  background: #fff;
+}
+
+.details-links {
+  gap: 0.5rem 1.25rem;
+}
+
+.details-links a {
+  color: #2b4c7e;
+  font-weight: 600;
 }
 
 /* ---------- Loading skeleton ---------- */
@@ -206,8 +428,24 @@ button:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .skeleton-flag,
   .skeleton-line,
-  .spinner {
+  .spinner,
+  .details[open] {
     animation: none;
+  }
+
+  .card,
+  .card-flag img,
+  .card-flag .flag-emoji,
+  .card-more {
+    transition: none;
+  }
+
+  .card:not(.skeleton):hover,
+  .card:has(.card-link:focus-visible),
+  .card:hover .card-flag img,
+  .card:hover .card-flag .flag-emoji,
+  .card:hover .card-more {
+    transform: none;
   }
 }
 
@@ -239,5 +477,31 @@ button:focus-visible,
   .loading-more {
     display: flex;
     margin: 0.4rem 0 0;
+  }
+
+  .card-more {
+    font-size: 0.8rem;
+  }
+
+  .details {
+    width: calc(100% - 1rem);
+    max-height: calc(100% - 1rem);
+  }
+
+  .details-flag {
+    height: 160px;
+  }
+
+  .details-body {
+    padding: 1rem;
+  }
+
+  .details-body h2 {
+    font-size: 1.35rem;
+  }
+
+  .facts {
+    grid-template-columns: 1fr 1fr;
+    padding: 0.75rem;
   }
 }
